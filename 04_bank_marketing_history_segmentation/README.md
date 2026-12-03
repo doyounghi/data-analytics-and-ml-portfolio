@@ -1,17 +1,17 @@
 # Project 4 - Bank Marketing: contact history and campaign prioritization
 
-**Status: official original data downloaded; the data-understanding notebook has been executed and verified. No packages have been installed and no model has been trained.**
+**Status: In progress. Notebooks 00–02 are implemented and tested locally. Notebooks 03–08 are planned.**
 
 ## Project objective
 
-Compare whether a shared model or separate models for clients with and without prior-campaign contact history better predict term-deposit subscription and rank a limited outreach list.
+Decide whom a bank should contact for a term-deposit campaign when staff time and outreach budget are limited. The project progresses from auditing the original UCI data to prediction, expected contribution and constrained outreach selection, then finishes with a policy A/B test demonstration.
 
-The intended decision point is **before the first call of the current campaign**. The project is a retrospective predictive study of historically contacted clients. It does not establish the effect of making a call or identify customers who benefit because of outreach.
+The intended scoring point is before the first call of the current campaign. UCI shows who subscribed among historically contacted clients. It does not show which subscriptions a call caused, what an uncalled customer would have done, or actual campaign profit.
 
 ## Dataset and target
 
 - Official source: [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing).
-- Downloaded variant: the original `bank-full.csv` from `bank.zip`. Verified locally: 45,211 rows and 17 columns, comprising 16 input variables plus `y`.
+- Downloaded variant: the original `bank-full.csv` from `bank.zip`. Verified locally: 45,211 rows and 17 columns, comprising 16 source fields plus `y`.
 - Do not substitute the sampled `bank.csv` or the different `bank-additional-full.csv` variant without reviewing the design.
 - Outcome: `y`, whether the client subscribed to a term deposit. Encode `yes` as 1 and `no` as 0 after validating the values.
 - Preserve the original downloaded archive, documentation, and CSV unchanged in `data/raw/`. Record their source, retrieval date, file sizes, and hashes when downloaded.
@@ -41,13 +41,13 @@ Use `previous`, the number of contacts before this campaign:
 
 These are contact-history segments, not new versus existing bank customers. Check consistency with `pdays` and `poutcome`; retain the distinction between no prior contact, missing information, and an unknown prior outcome. Do not recode `poutcome="unknown"` as `failure`: an unknown prior outcome is distinct from a recorded failure and from no prior contact. Review invalid or missing `previous` values before assigning segments.
 
-## Three approaches to compare
+## What Notebook 02 compares
 
-1. **Pooled common-feature model:** one model for all rows, using the same verified pre-call client features and no contact-history predictors.
-2. **Pooled history model:** one model for all rows, adding verified prior-campaign information, including `previous`, `poutcome`, and a history indicator where appropriate. Exclude `pdays` from the primary model.
-3. **Separate segment models:** train one model for each contact-history segment. The no-history model uses the common features; the history model may also use verified history features. Combine their predictions for overall evaluation.
+1. **Pooled logistic models:** common client features only, the same features plus a prior-contact flag, and a version with one history-by-housing interaction.
+2. **Separate logistic models:** one fit per contact-history group. Compare raw scores, one shared calibration map, and separate calibration maps on the same combined call list.
+3. **Gradient boosting challenger:** use the common features and prior-contact flag. Random Forest and XGBoost are not part of the current comparison.
 
-Candidate model families are Logistic Regression, Random Forest, and XGBoost. Begin with a simple baseline; algorithm choice and model complexity remain open until the data and validation design are reviewed.
+The history feature is derived from **previous > 0**. The current models do not use the prior-outcome field or prior-contact recency.
 
 ## Prediction timing and leakage checks
 
@@ -59,17 +59,12 @@ Exclude `pdays` from the primary models across all three approaches. Its referen
 
 The retrospective record may not reconstruct a true pre-first-call snapshot. If timing cannot be established, narrow the claim to a leakage-aware retrospective comparison rather than presenting the model as deployment-ready.
 
-## Evaluation plan
+## Evaluation design
 
-- Preserve source row order. Verify the original full file's documented date ordering before defining a chronological split. Do not reconstruct multi-year chronology by sorting only `month` and `day`.
-- Reserve the same later chronological holdout rows for all three approaches. Choose the cutoff after inspecting coverage and segment counts, then freeze it before model selection.
-- Split the full dataset first, then divide each split into history segments. Do not give the separate models their own unrelated holdouts.
-- Use only earlier data for fitting, preprocessing, tuning, calibration, and threshold selection. Use time-respecting validation within the training period.
-- Compare overall and within-segment PR AUC, ROC AUC, calibration, and precision/recall/lift at agreed outreach capacities. Compare ranking approaches on the same total outreach budget.
-- Report segment sizes and uncertainty. The smaller history segment may have less stable estimates, and scores from separate models must be comparable before being ranked together.
-- Review the unit of analysis and repeat-client risk. Do not assume one row is one unique person; the original file does not provide a customer identifier for a verified customer-disjoint split.
-
-The observed population was selected for historical contact, so performance may not transfer to all bank clients. Subscription prediction is not causal uplift, incremental conversion, or proof that contacting the highest-scoring clients improves results.
+- Notebook 01 documents the original source order and freezes a 60% training / 20% development / 20% reserved split. File order is a proxy for time; it does not establish exact decision timestamps or customer separation.
+- Notebook 02 validates the source fingerprint and scores three later 5% development blocks within the 60%–80% region. It fits the base models on earlier rows and calibration maps on the intervening slice. It recreates these boundaries from source order rather than consuming the saved assignments.
+- Compare ranking at equal capacity and probability quality with log loss, Brier score, and reliability plots. Report group counts and allocation; the earliest training set has 38 subscribers in 767 prior-contact records.
+- The last 20% is not scored in the canonical notebooks. Notebook 00 described full-file outcomes, and an earlier Spyder demo scored the final block. Use a fresh campaign for independent confirmation.
 
 ## Possible wrap-up: contact-count analysis
 
@@ -84,21 +79,35 @@ After the primary model comparison, optionally summarize observed subscription r
 |   `-- processed/    # Later validated transformations
 |-- notebooks/       # Small analysis steps reviewed together
 |-- reports/         # Data review, evaluation outputs, and conclusions
-|-- src/             # Reusable helpers when needed
+|-- src/             # Spyder companion and reusable helpers
 |-- .gitignore
 `-- README.md
 ```
 
-## Notebook 00: Data understanding and validation
+## Notebook roadmap
 
-Open [00_data_understanding_and_validation.ipynb](notebooks/00_data_understanding_and_validation.ipynb) for the documented, reproducible initial review.
+| Notebook | Stage and handoff | Status |
+|---|---|---|
+| [00](notebooks/00_data_understanding_and_validation.ipynb) | Audit the raw data, define the observation and target, and document eligible features and timing limits. No rows are changed or exported. | Implemented |
+| [01](notebooks/01_chronological_split_and_logistic_baseline.ipynb) | Freeze source-order splits and establish the pooled common-feature logistic benchmark. | Implemented |
+| [02](notebooks/02_history_model_diagnostics.ipynb) | Compare history models and a boosting challenger, diagnose calibration, and demonstrate decision sensitivity. | Implemented |
+| 03 | Generate reproducible synthetic deposit economics, outreach costs, eligibility and staffing inputs with provenance labels. | Planned |
+| 04 | Demonstrate Bayesian score updates from synthetic attempt-level evidence. Build after the core economics and decision workflow. | Planned extension |
+| 05 | Convert probabilities and assumptions into expected net contribution per contact. | Planned |
+| 06 | Use binary integer linear programming to choose contacts under budget, staffing and eligibility limits. | Planned |
+| 07 | Benchmark outreach policies under equal constraints and check sensitivity to assumptions. | Planned |
+| 08 | Finish with a synthetic randomized policy A/B test or pilot design, comparing the optimized and existing policies at equal capacity. | Planned |
 
-The notebook covers source integrity, shape and dtypes, parsed nulls versus literal `unknown` values, the target distribution, contact-history segments, prior-outcome cross-tabs, numeric ranges, duplicate checks, and prediction-time feature decisions. It preserves the distinction between unknown prior outcomes and failures, explicitly excludes `pdays` from primary models, and leaves the contact-count wrap-up optional.
+## Development findings
 
-All 11 code cells passed in two fresh Jupyter kernels, once from `notebooks/` and once from the project root, with identical outputs. The notebook contains the executed outputs and reports the Python and package versions. Raw-file hashes and source row order remained unchanged.
+- **01 baseline:** Validation AP was 0.159 (reference 0.118), ROC AUC was 0.586, and 10% capacity gave 20.66% precision and 1.75 times lift. In the largest validation probability bin, the mean prediction was 5.27% versus an observed rate of 11.73%.
+- **02 comparison:** Across 679 shortlist slots, pooled logistic captured 183 historical subscribers without the flag, 188 with the flag, and 189 with the housing interaction. The boosting challenger captured 173, and the group-calibrated segmented model captured 185. These are development counts at the same budget, not subscriptions caused by outreach.
+- **Provisional decision:** Use pooled logistic with the prior-contact flag as the simpler ranking candidate. Recalibration improved its log loss in two of three blocks without changing its shortlist. Validate probability estimates in a fresh campaign before relying on them for financial forecasts.
 
-To reproduce it, select the portfolio's existing Python environment (`../.venv/Scripts/python.exe` from this project folder), then restart the notebook kernel and run all cells. No additional packages were installed. The notebook does not export cleaned data, create a train/test split, or fit a model. Its full-file descriptive summaries are not held-out model evaluation; the notebook documents that limitation for later work.
+## Reproduce locally
 
-## Next step
+1. Put the unchanged original UCI CSV and dictionary under data/raw/ and retain the source manifest under reports/.
+2. Select the existing portfolio Python environment, open 00 and 01, and run all cells in order. Notebook 00 displays recorded source hashes; 01 verifies the CSV fingerprint and writes split and baseline-validation reports under reports/.
+3. Run 02 in Jupyter, or run the [Spyder companion](src/02_history_model_diagnostics.py) from the project directory. Its two figures and result tables are produced on execution. Set CSV_PATH if the raw file is elsewhere.
 
-Review Notebook 00 and the remaining feature-timing questions, then agree on a feature dictionary and chronological split before creating preprocessing or modeling notebooks. `data/processed/` and `src/` remain empty apart from Git placeholders.
+Future cost, eligibility and capacity assumptions will be synthetic and kept separate from the original data. A synthetic A/B test can demonstrate how to compare policies across all assigned records; it cannot establish real-world impact.

@@ -1,0 +1,9 @@
+{
+  "source_file": "data/raw/bank-full.csv",
+  "source_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+  "rows": 45211,
+  "train_end_exclusive": 27126,
+  "validation_end_exclusive": 36168,
+  "order": "original documented date order; no shuffle",
+  "test_policy": "no scoring until model comparison is finalized"
+}

@@ -16,7 +16,7 @@ For a fast review, start here:
 | **Best Business Recommendation** | `02_diabetes_peer_support_ab_testing/notebooks/06_Business_Recommendation_Summary.ipynb` |
 | **Bank Marketing Data Understanding** | [Notebook 00: Data understanding and validation](04_bank_marketing_history_segmentation/notebooks/00_data_understanding_and_validation.ipynb) |
 
-This path highlights patient-aware readmission modeling, threshold-based outreach prioritization, randomized experiment analysis, business recommendations, and reproducible data understanding. The bank-marketing project is in progress; Notebook 00 is complete, and no model has been trained for that project.
+This path highlights patient-aware readmission modeling, threshold-based outreach prioritization, randomized experiment analysis, business recommendations, and reproducible data understanding. The bank-marketing project is in progress: the data audit, baseline, and model comparison are implemented locally. Financial modeling, optimization, and policy A/B testing are planned.
 
 ## Projects
 
@@ -135,9 +135,9 @@ Key notebooks:
 
 An in-progress banking analytics project using the original UCI Bank Marketing dataset to study term-deposit subscription and prior-campaign contact history.
 
-The intended decision point is before the first call of the current campaign. The planned comparison is between a pooled common-feature model, a pooled model with verified history features, and separate models for clients with and without prior-campaign contact history.
+The intended decision point is before the first call of the current campaign. The analysis compares pooled and history-specific models under the same call capacity and checks whether their probabilities are reliable enough to inform expected contribution.
 
-**Current status:** Notebook 00 is complete and executed. It documents 45,211 records, the target distribution, missing-information categories, contact-history segments, prior-outcome consistency, duplicate checks, and feature-timing limitations. No model has been trained.
+**Current status:** Notebooks 00–02 are implemented locally, from source audit to logistic baseline and forward model comparison. The remaining stages will demonstrate synthetic campaign economics, constrained selection, and a policy A/B test.
 
 Main topics:
 
@@ -146,13 +146,15 @@ Main topics:
 * Unknown prior outcomes distinguished from failures
 * Pre-first-call feature availability and leakage prevention
 * `pdays` and final/current-campaign contact fields excluded from primary models
-* Shared chronological evaluation design for the planned model comparison
+* Shared source-order evaluation and calibration checks
 * Observational and causal interpretation limits
 
 Key files:
 
 * [Project overview](04_bank_marketing_history_segmentation/README.md)
 * [Notebook 00: Data understanding and validation](04_bank_marketing_history_segmentation/notebooks/00_data_understanding_and_validation.ipynb)
+* [Notebook 01: Source-order split and logistic baseline](04_bank_marketing_history_segmentation/notebooks/01_chronological_split_and_logistic_baseline.ipynb)
+* [Notebook 02: History-model comparison and calibration](04_bank_marketing_history_segmentation/notebooks/02_history_model_diagnostics.ipynb)
 * [Dataset source and validation manifest](04_bank_marketing_history_segmentation/reports/source_manifest.json)
 
 These are contact-history segments, not new versus existing bank customers. The project does not estimate the causal effect of making a call.
