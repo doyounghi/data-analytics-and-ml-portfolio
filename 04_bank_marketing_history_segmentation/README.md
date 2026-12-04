@@ -1,6 +1,6 @@
 # Project 4 - Bank Marketing: contact history and campaign prioritization
 
-**Status: In progress. Notebooks 00–02 are implemented and tested locally. Notebooks 03–08 are planned.**
+**Status: In progress. Notebooks 00–03 are implemented and tested locally. Notebooks 04–08 are planned.**
 
 ## Project objective
 
@@ -76,7 +76,7 @@ After the primary model comparison, optionally summarize observed subscription r
 04_bank_marketing_history_segmentation/
 |-- data/
 |   |-- raw/          # Untouched source archive, documentation, and CSV
-|   `-- processed/    # Later validated transformations
+|   `-- processed/    # Generated synthetic inputs and provenance
 |-- notebooks/       # Small analysis steps reviewed together
 |-- reports/         # Data review, evaluation outputs, and conclusions
 |-- src/             # Spyder companion and reusable helpers
@@ -91,7 +91,7 @@ After the primary model comparison, optionally summarize observed subscription r
 | [00](notebooks/00_data_understanding_and_validation.ipynb) | Audit the raw data, define the observation and target, and document eligible features and timing limits. No rows are changed or exported. | Implemented |
 | [01](notebooks/01_chronological_split_and_logistic_baseline.ipynb) | Freeze source-order splits and establish the pooled common-feature logistic benchmark. | Implemented |
 | [02](notebooks/02_history_model_diagnostics.ipynb) | Compare history models and a boosting challenger, diagnose calibration, and demonstrate decision sensitivity. | Implemented |
-| 03 | Generate reproducible synthetic deposit economics, outreach costs, eligibility and staffing inputs with provenance labels. | Planned |
+| [03](notebooks/03_synthetic_campaign_inputs.ipynb) | Generate reproducible synthetic deposit economics, outreach costs, eligibility and staffing limits with provenance labels. | Implemented |
 | 04 | Demonstrate Bayesian score updates from synthetic attempt-level evidence. Build after the core economics and decision workflow. | Planned extension |
 | 05 | Convert probabilities and assumptions into expected net contribution per contact. | Planned |
 | 06 | Use binary integer linear programming to choose contacts under budget, staffing and eligibility limits. | Planned |
@@ -110,4 +110,12 @@ After the primary model comparison, optionally summarize observed subscription r
 2. Select the existing portfolio Python environment, open 00 and 01, and run all cells in order. Notebook 00 displays recorded source hashes; 01 verifies the CSV fingerprint and writes split and baseline-validation reports under reports/.
 3. Run 02 in Jupyter, or run the [Spyder companion](src/02_history_model_diagnostics.py) from the project directory. Its two figures and result tables are produced on execution. Set CSV_PATH if the raw file is elsewhere.
 
-Future cost, eligibility and capacity assumptions will be synthetic and kept separate from the original data. A synthetic A/B test can demonstrate how to compare policies across all assigned records; it cannot establish real-world impact.
+4. Run 03 in Jupyter or open its [Spyder companion](src/03_synthetic_campaign_inputs.py). It writes two synthetic input tables and their provenance manifest under data/processed/; no source rows or labels are modified.
+
+### Synthetic assumptions and decision scope
+
+- **Economics baseline:** The principal, margin, servicing cost, contact cost and eligibility are fictional and generated independently of UCI fields. This deliberately narrows the original blueprint: no balance-conditioned principal and no existing-deposit cannibalization. Both can be tested later as explicitly labeled synthetic sensitivity cases using only pre-call information.
+- **Capacity cases:** Tight is staff-limited (200 minutes / €230 / 113–114 calls); base trades off cash and staff (600 minutes / €450 / 226–227 calls); expanded has a reachable contact cap (1,440 minutes / €820 / 147 calls). These describe feasible capacity, not results from solving. Notebook 06 should report resource slack and re-solve without each constraint; Notebook 07 should compare policies under the same limits.
+- **Evaluation:** 05–07 use the same 65%–80% development blocks; do not use 80%–100% to choose scenarios or tune policies. A later one-time model check, if done, must use a frozen specification and be reported as retrospective, not as evidence that calls caused subscriptions.
+
+Cost, eligibility and capacity assumptions are synthetic and kept separate from the original data. A synthetic A/B test can demonstrate how to compare policies across all assigned records; it cannot establish real-world impact.

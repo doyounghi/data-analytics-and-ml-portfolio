@@ -16,7 +16,7 @@ For a fast review, start here:
 | **Best Business Recommendation** | `02_diabetes_peer_support_ab_testing/notebooks/06_Business_Recommendation_Summary.ipynb` |
 | **Bank Marketing Data Understanding** | [Notebook 00: Data understanding and validation](04_bank_marketing_history_segmentation/notebooks/00_data_understanding_and_validation.ipynb) |
 
-This path highlights patient-aware readmission modeling, threshold-based outreach prioritization, randomized experiment analysis, business recommendations, and reproducible data understanding. The bank-marketing project is in progress: the data audit, baseline, and model comparison are implemented locally. Financial modeling, optimization, and policy A/B testing are planned.
+This path highlights patient-aware readmission modeling, threshold-based outreach prioritization, randomized experiment analysis, business recommendations, and reproducible data understanding. The bank-marketing project is in progress: the data audit, baseline, model comparison, and synthetic input generator are implemented locally. Expected contribution, optimization, and policy A/B testing are planned.
 
 ## Projects
 
@@ -137,7 +137,7 @@ An in-progress banking analytics project using the original UCI Bank Marketing d
 
 The intended decision point is before the first call of the current campaign. The analysis compares pooled and history-specific models under the same call capacity and checks whether their probabilities are reliable enough to inform expected contribution.
 
-**Current status:** Notebooks 00–02 are implemented locally, from source audit to logistic baseline and forward model comparison. The remaining stages will demonstrate synthetic campaign economics, constrained selection, and a policy A/B test.
+**Current status:** Notebooks 00–03 are implemented locally, from source audit and model comparison to synthetic campaign inputs. The remaining stages will demonstrate expected contribution, constrained selection, and a policy A/B test.
 
 Main topics:
 
@@ -155,6 +155,7 @@ Key files:
 * [Notebook 00: Data understanding and validation](04_bank_marketing_history_segmentation/notebooks/00_data_understanding_and_validation.ipynb)
 * [Notebook 01: Source-order split and logistic baseline](04_bank_marketing_history_segmentation/notebooks/01_chronological_split_and_logistic_baseline.ipynb)
 * [Notebook 02: History-model comparison and calibration](04_bank_marketing_history_segmentation/notebooks/02_history_model_diagnostics.ipynb)
+* [Notebook 03: Synthetic economics, eligibility and staffing](04_bank_marketing_history_segmentation/notebooks/03_synthetic_campaign_inputs.ipynb)
 * [Dataset source and validation manifest](04_bank_marketing_history_segmentation/reports/source_manifest.json)
 
 These are contact-history segments, not new versus existing bank customers. The project does not estimate the causal effect of making a call.
