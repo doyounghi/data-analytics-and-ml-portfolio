@@ -276,6 +276,6 @@ if EXPORT_INPUTS:
 # - **`03_synthetic_operating_limits.csv`**: one row per **block + scenario**. Use one scenario at a time when comparing policies under equal constraints.
 # - **`03_synthetic_manifest.json`**: seed, split, assumptions and output fingerprints. Generated files are separate from the original UCI data.
 #
-# The base case keeps economics independent of UCI attributes; a balance-conditioned principal and deposit cannibalization are sensitivity ideas, not implemented assumptions. Keep 05–07 on the same development blocks. The final 20% is reserved, not a prescriptive result.
+# The generator draws the same fictional economics for all three capacity scenarios, independently of UCI attributes. Linking principal to balance or accounting for foregone margin from an existing deposit would be separate sensitivity tests. Keep 05–07 on the same development blocks. The final 20% is reserved, not a prescriptive result.
 #
 # **Notebook 05** turns probability and value into a contact score. A response-based proxy is `p_response × conditional_value − call_cost`. That does **not** tell us the value caused by calling. Incremental value would require `(p_call − p_no_call) × conditional_value − call_cost`. UCI has no randomized no-call group; such probabilities must be hypothetical in this demo or estimated in a future experiment. **Notebook 06** applies the resource and eligibility constraints. This notebook does not rank or select anyone.
