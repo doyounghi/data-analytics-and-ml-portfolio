@@ -14,6 +14,8 @@ A bank cannot call every prospect. This project asks who should get one of the a
 
 The intended scoring point is before the first call. UCI records historical outcomes among contacted clients, not what those same clients would have done without outreach. The final 20% remains reserved and unscored in this workflow.
 
+![Modeled net contribution gain from MILP versus value-greedy: 9.0% to 13.3% in tight, 6.2% to 6.7% in base, and ties in expanded.](assets/policy_tradeoff.png)
+
 ## Dataset and target
 
 - Official source: [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing).
@@ -127,9 +129,15 @@ These are scenario estimates, not incremental acquisitions, actual acquisition c
 4. Run **03, 05, 06, 07, 08**, in that order. Use Jupyter or the corresponding Python files in [src/](src/). Notebook 03 provides the synthetic economics and limits. Notebook 05 attaches value to the scores; 06 chooses feasible lists; 07 compares policies; 08 runs the synthetic pilot.
 5. Run **04 independently** after 01. The [Bayesian follow-up demo](notebooks/04_bayesian_evidence_updates.ipynb) writes its examples to `reports/` and feeds no later notebook.
 
+### Lightweight repository check
+
+Run `python tests/check_release.py` from this project folder. The same check runs on Bank Marketing pull requests and main-branch pushes. It verifies both READMEs' local links, the nine notebook files and their saved execution status, companion script syntax, and the chart file. It does not install modeling dependencies or run the notebooks.
+
+After running Notebook 07, regenerate the chart with `python src/plot_policy_tradeoff.py`. This is the only exported asset intentionally checked in; the underlying local benchmark CSV is not published.
+
 Generated handoffs stay local. If one is missing or a fingerprint does not match, rerun the upstream notebooks in order. Existing handoffs are not required to start.
 
-Verification: all nine notebooks ran in an isolated project copy from fresh kernels on the pinned Python 3.14.3 environment, starting without generated handoffs. All 34 regenerated files matched the reference copies byte for byte. A separate fresh-machine dependency installation was not tested.
+Verification: on Windows, a clean local clone and a new Python 3.14.3 virtual environment passed a fresh requirements installation and pip check. All nine notebooks ran in fresh kernels without prior generated handoffs; all 34 regenerated files matched the reference copies byte for byte. This verifies the Windows setup, not a second operating system.
 
 ### Synthetic assumptions and decision scope
 

@@ -1,0 +1,24 @@
+name: Bank Marketing release check
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - '04_bank_marketing_history_segmentation/**'
+      - '.github/workflows/bank-marketing-check.yml'
+  pull_request:
+    paths:
+      - 'README.md'
+      - '04_bank_marketing_history_segmentation/**'
+      - '.github/workflows/bank-marketing-check.yml'
+permissions:
+  contents: read
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 04_bank_marketing_history_segmentation/tests/check_release.py
