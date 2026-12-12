@@ -1,12 +1,18 @@
-# Project 4 - Bank Marketing: contact history and campaign prioritization
+# Bank Marketing: Who Gets the Next Call?
 
-**Status: In progress. Notebooks 00–03 are implemented and tested locally. Notebooks 04–08 are planned.**
+## Decision and results
 
-## Project objective
+A bank cannot call every prospect. This project asks who should get one of the available calls when staff time, cash, and contact limits all matter. It separates three questions that need different evidence: **Who subscribed historically? Which queue looks better under assumed economics? How would we test that queue in a real campaign?**
 
-Decide whom a bank should contact for a term-deposit campaign when staff time and outreach budget are limited. The project progresses from auditing the original UCI data to prediction, expected contribution and constrained outreach selection, then finishes with a policy A/B test demonstration.
+| Question | What the project found | What it does not show |
+|---|---|---|
+| Which score is worth carrying forward? | At 679 development shortlist slots, pooled logistic with a prior-contact flag captured **188** historical subscribers. A housing interaction captured 189; gradient boosting captured 173. The one extra historical positive did not justify the added interaction for this comparison. | An effect of calling or performance on the reserved final block. |
+| Does optimization improve the call list? | Against value-greedy, MILP improved modeled net contribution by **6.2%–13.3%** across the six tight/base block-scenario cases and tied in all three expanded cases. Under base and expanded limits, probability-greedy projected more subscriptions, but less modeled net contribution. | Realized profit or superiority to an untested value-per-minute heuristic. |
+| Would the gain hold in a campaign? | The synthetic randomized pilot compared MILP with value-greedy across **18 matched batch pairs** (5,644 assigned episodes). Estimated difference: **+EUR 0.71 net per assigned episode**, 95% CI **[-EUR 1.85, +EUR 3.27]**. | Real-world causal lift. Even in the simulation, that interval includes both gains and losses. |
 
-The intended scoring point is before the first call of the current campaign. UCI shows who subscribed among historically contacted clients. It does not show which subscriptions a call caused, what an uncalled customer would have done, or actual campaign profit.
+**Recommendation:** Keep pooled logistic with the prior-contact flag as the development candidate. If contribution is the objective and time or cash is scarce, test MILP against value-greedy; when the contact cap dominates and both give the same result, prefer the simpler policy. Before a real pilot, validate margins, costs, and eligibility, define the smallest worthwhile gain, and power the experiment on independent batch pairs. Include a no-call arm if the question is whether calling itself creates incremental subscriptions.
+
+The intended scoring point is before the first call. UCI records historical outcomes among contacted clients, not what those same clients would have done without outreach. The final 20% remains reserved and unscored in this workflow.
 
 ## Dataset and target
 
@@ -62,13 +68,9 @@ The retrospective record may not reconstruct a true pre-first-call snapshot. If 
 ## Evaluation design
 
 - Notebook 01 documents the original source order and freezes a 60% training / 20% development / 20% reserved split. File order is a proxy for time; it does not establish exact decision timestamps or customer separation.
-- Notebook 02 validates the source fingerprint and scores three later 5% development blocks within the 60%–80% region. It fits the base models on earlier rows and calibration maps on the intervening slice. It recreates these boundaries from source order rather than consuming the saved assignments.
+- Notebook 02 validates the source fingerprint and scores three later 5% development blocks within the 60%–80% region. It fits the base models on earlier rows and calibration maps on the intervening slice. It reads Notebook 01's split protocol and source checksum, then derives the three development folds without reading the saved row assignments.
 - Compare ranking at equal capacity and probability quality with log loss, Brier score, and reliability plots. Report group counts and allocation; the earliest training set has 38 subscribers in 767 prior-contact records.
 - The last 20% is not scored in the canonical notebooks. Notebook 00 described full-file outcomes, and an earlier Spyder demo scored the final block. Use a fresh campaign for independent confirmation.
-
-## Possible wrap-up: contact-count analysis
-
-After the primary model comparison, optionally summarize observed subscription rates by current-campaign contact count (`campaign`), with group sizes. Keep this descriptive and separate from the pre-first-call models: contact counts reflect the campaign process and stopping decisions, so this analysis cannot establish the effect of an extra call or an optimal number of calls. `campaign` remains excluded from the primary models.
 
 ## Folder map
 
@@ -76,10 +78,11 @@ After the primary model comparison, optionally summarize observed subscription r
 04_bank_marketing_history_segmentation/
 |-- data/
 |   |-- raw/          # Untouched source archive, documentation, and CSV
-|   `-- processed/    # Generated synthetic inputs and provenance
+|   `-- processed/    # 02 scores, 03 economics and limits, 05 values, 06 call lists, and 08 assignments
 |-- notebooks/       # Small analysis steps reviewed together
-|-- reports/         # Data review, evaluation outputs, and conclusions
+|-- reports/         # Split protocol, standalone 04 demo, and 05-08 diagnostic reports
 |-- src/             # Spyder companion and reusable helpers
+|-- requirements.txt # Python 3.14 direct dependency pins
 |-- .gitignore
 `-- README.md
 ```
@@ -92,11 +95,11 @@ After the primary model comparison, optionally summarize observed subscription r
 | [01](notebooks/01_chronological_split_and_logistic_baseline.ipynb) | Freeze source-order splits and establish the pooled common-feature logistic benchmark. | Implemented |
 | [02](notebooks/02_history_model_diagnostics.ipynb) | Compare history models and a boosting challenger, diagnose calibration, and demonstrate decision sensitivity. | Implemented |
 | [03](notebooks/03_synthetic_campaign_inputs.ipynb) | Generate reproducible synthetic deposit economics, outreach costs, eligibility and staffing limits with provenance labels. | Implemented |
-| 04 | Demonstrate Bayesian score updates from synthetic attempt-level evidence. Build after the core economics and decision workflow. | Planned extension |
-| 05 | Convert probabilities and assumptions into expected net contribution per contact. | Planned |
-| 06 | Use binary integer linear programming to choose contacts under budget, staffing and eligibility limits. | Planned |
-| 07 | Benchmark outreach policies under equal constraints and check sensitivity to assumptions. | Planned |
-| 08 | Finish with a synthetic randomized policy A/B test or pilot design, comparing the optimized and existing policies at equal capacity. | Planned |
+| [04](notebooks/04_bayesian_evidence_updates.ipynb) | Update and rerank fictional follow-up cases with history-conditional Bayesian evidence. No real outcomes or scored holdout. | Implemented demo |
+| [05](notebooks/05_expected_contact_value.ipynb) | Join 02 scores to 03 inputs by source row and block; compare probability and expected-value rankings. | Implemented demo |
+| [06](notebooks/06_outreach_optimization.ipynb) | Choose feasible lists under staffing, cash, and contact limits with raw and recalibrated objectives. | Implemented demo |
+| [07](notebooks/07_outreach_policy_comparison.ipynb) | Compare random, probability-ranked, value-ranked and optimized outreach under identical limits; stress contribution assumptions. | Implemented demo |
+| [08](notebooks/08_randomized_policy_pilot.ipynb) | Simulate a matched-batch randomized pilot of MILP vs. value-greedy at equal capacity and analyze all assigned episodes. | Implemented demo |
 
 ## Development findings
 
@@ -104,18 +107,34 @@ After the primary model comparison, optionally summarize observed subscription r
 - **02 comparison:** Across 679 shortlist slots, pooled logistic captured 183 historical subscribers without the flag, 188 with the flag, and 189 with the housing interaction. The boosting challenger captured 173, and the group-calibrated segmented model captured 185. These are development counts at the same budget, not subscriptions caused by outreach.
 - **Provisional decision:** Use pooled logistic with the prior-contact flag as the simpler ranking candidate. Recalibration improved its log loss in two of three blocks without changing its shortlist. Validate probability estimates in a fresh campaign before relying on them for financial forecasts.
 
+## From selected calls to business metrics
+
+Notebook 07 evaluates all policies on one probability and cost basis within each case. The base scenario below pools the three disjoint development blocks. Total expected subscriptions sum the predicted probabilities of the selected episodes. Rates use the pooled totals, not the average of block ratios.
+
+| Policy | Calls | Expected subscriptions | Expected subscription rate among calls | Spend per expected subscription | Modeled net contribution | Modeled net / call spend |
+|---|---:|---:|---:|---:|---:|---:|
+| Probability-greedy | 363 | 33.88 | 9.33% | EUR 37.25 | EUR 4,133 | 3.28x |
+| Value-greedy | 380 | 28.31 | 7.45% | EUR 45.36 | EUR 6,824 | 5.31x |
+| MILP | 436 | 31.33 | 7.19% | EUR 43.09 | EUR 7,262 | 5.38x |
+
+These are scenario estimates, not incremental acquisitions, actual acquisition cost, or realized ROI. Notebook 08 answers a different question at the policy-assignment level and includes uncalled episodes. Its zero-uplift oracle contrast is already positive because chance baseline contribution imbalance outweighs extra call spend in the realized batches. The full-uplift oracle adds EUR 0.0682 per assigned episode relative to zero; spend is fixed across the sensitivity rows and is already included.
+
 ## Reproduce locally
 
-1. Put the unchanged original UCI CSV and dictionary under data/raw/ and retain the source manifest under reports/.
-2. Select the existing portfolio Python environment, open 00 and 01, and run all cells in order. Notebook 00 displays recorded source hashes; 01 verifies the CSV fingerprint and writes split and baseline-validation reports under reports/.
-3. Run 02 in Jupyter, or run the [Spyder companion](src/02_history_model_diagnostics.py) from the project directory. Its two figures and result tables are produced on execution. Set CSV_PATH if the raw file is elsewhere.
+1. Keep the project folder name shown above. From that folder, create a Python 3.14 environment and run `python -m pip install -r requirements.txt`. In VS Code, open the folder and select this interpreter as the notebook kernel. Spyder users can select the same interpreter for the companion scripts.
+2. Download [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing). Open the original inner archive `bank.zip`, not `bank-additional.zip`, and place the unchanged `bank-full.csv` and `bank-names.txt` in `data/raw/`. The ZIP archives themselves are optional. Keep the tracked [source manifest](reports/source_manifest.json) for attribution and fingerprints.
+3. Run **00, 01, then 02** in Jupyter from fresh kernels. Notebook 01 writes the split protocol; Notebook 02 writes the development scores and manifest required by Notebook 05. The [02 Spyder script](src/02_history_model_diagnostics.py) is diagnostic only and does not export those scores.
+4. Run **03, 05, 06, 07, 08**, in that order. Use Jupyter or the corresponding Python files in [src/](src/). Notebook 03 provides the synthetic economics and limits. Notebook 05 attaches value to the scores; 06 chooses feasible lists; 07 compares policies; 08 runs the synthetic pilot.
+5. Run **04 independently** after 01. The [Bayesian follow-up demo](notebooks/04_bayesian_evidence_updates.ipynb) writes its examples to `reports/` and feeds no later notebook.
 
-4. Run 03 in Jupyter or open its [Spyder companion](src/03_synthetic_campaign_inputs.py). It writes two synthetic input tables and their provenance manifest under data/processed/; no source rows or labels are modified.
+Generated handoffs stay local. If one is missing or a fingerprint does not match, rerun the upstream notebooks in order. Existing handoffs are not required to start.
+
+Verification: all nine notebooks ran in an isolated project copy from fresh kernels on the pinned Python 3.14.3 environment, starting without generated handoffs. All 34 regenerated files matched the reference copies byte for byte. A separate fresh-machine dependency installation was not tested.
 
 ### Synthetic assumptions and decision scope
 
-- **Economics baseline:** The principal, margin, servicing cost, contact cost and eligibility are fictional and generated independently of UCI fields. This deliberately narrows the original blueprint: no balance-conditioned principal and no existing-deposit cannibalization. Both can be tested later as explicitly labeled synthetic sensitivity cases using only pre-call information.
-- **Capacity cases:** Tight is staff-limited (200 minutes / €230 / 113–114 calls); base trades off cash and staff (600 minutes / €450 / 226–227 calls); expanded has a reachable contact cap (1,440 minutes / €820 / 147 calls). These describe feasible capacity, not results from solving. Notebook 06 should report resource slack and re-solve without each constraint; Notebook 07 should compare policies under the same limits.
+- **Economics baseline:** The principal, margin, servicing cost, contact cost and eligibility are fictional and generated independently of UCI fields. The economics scenario does not condition principal on balance or model existing-deposit cannibalization. The low-margin case in Notebook 07 is a separate stress test.
+- **Capacity cases:** Tight stresses staff time (200 minutes / EUR 230 / 113-114 calls); base gives cash and time room to compete (600 minutes / EUR 450 / 226-227 calls); expanded has a binding contact cap in the benchmark (1,440 minutes / EUR 820 / 147 calls). Notebook 06 reports resource slack and re-solves with small capacity increases. Notebook 07 holds the limits fixed across policies and under lower contribution.
 - **Evaluation:** 05–07 use the same 65%–80% development blocks; do not use 80%–100% to choose scenarios or tune policies. A later one-time model check, if done, must use a frozen specification and be reported as retrospective, not as evidence that calls caused subscriptions.
 
 Cost, eligibility and capacity assumptions are synthetic and kept separate from the original data. A synthetic A/B test can demonstrate how to compare policies across all assigned records; it cannot establish real-world impact.

@@ -1,0 +1,9 @@
+# Project 04 direct dependencies; verified locally with Python 3.14.3.
+numpy==2.5.1
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.0
+matplotlib==3.11.2
+ipython==9.15.0
+ipykernel==6.31.0
+jupyter-client==8.9.1

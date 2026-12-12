@@ -14,9 +14,9 @@ For a fast review, start here:
 | **Best Risk Modeling Setup** | `03_risk_stratification_intervention_prioritization/notebooks/04_baseline_risk_modeling.ipynb` |
 | **Best Statistical Analysis** | `02_diabetes_peer_support_ab_testing/notebooks/02_ab_test_primary_outcome.ipynb` |
 | **Best Business Recommendation** | `02_diabetes_peer_support_ab_testing/notebooks/06_Business_Recommendation_Summary.ipynb` |
-| **Bank Marketing Data Understanding** | [Notebook 00: Data understanding and validation](04_bank_marketing_history_segmentation/notebooks/00_data_understanding_and_validation.ipynb) |
+| **From prediction to a budgeted decision** | [Bank Marketing case study](04_bank_marketing_history_segmentation/README.md) |
 
-This path highlights patient-aware readmission modeling, threshold-based outreach prioritization, randomized experiment analysis, business recommendations, and reproducible data understanding. The bank-marketing project is in progress: the data audit, baseline, model comparison, and synthetic input generator are implemented locally. Expected contribution, optimization, and policy A/B testing are planned.
+This path highlights patient-aware readmission modeling, threshold-based outreach prioritization, randomized experiment analysis, business recommendations, and reproducible data understanding. The bank-marketing case study adds expected-value ranking, constrained optimization, and a simulated policy pilot.
 
 ## Projects
 
@@ -131,34 +131,13 @@ Key notebooks:
 
 ---
 
-### 04 - Bank Marketing: Contact History and Campaign Prioritization
+### 04 - Bank Marketing: Who Gets the Next Call?
 
-An in-progress banking analytics project using the original UCI Bank Marketing dataset to study term-deposit subscription and prior-campaign contact history.
+[Read the Bank Marketing case study](04_bank_marketing_history_segmentation/README.md). It follows a term-deposit campaign from historical subscription prediction to call-list decisions under staffing, cash, and contact caps.
 
-The intended decision point is before the first call of the current campaign. The analysis compares pooled and history-specific models under the same call capacity and checks whether their probabilities are reliable enough to inform expected contribution.
-
-**Current status:** Notebooks 00–03 are implemented locally, from source audit and model comparison to synthetic campaign inputs. The remaining stages will demonstrate expected contribution, constrained selection, and a policy A/B test.
-
-Main topics:
-
-* Reproducible data understanding and source verification
-* No-prior-contact versus prior-contact segmentation using `previous`
-* Unknown prior outcomes distinguished from failures
-* Pre-first-call feature availability and leakage prevention
-* `pdays` and final/current-campaign contact fields excluded from primary models
-* Shared source-order evaluation and calibration checks
-* Observational and causal interpretation limits
-
-Key files:
-
-* [Project overview](04_bank_marketing_history_segmentation/README.md)
-* [Notebook 00: Data understanding and validation](04_bank_marketing_history_segmentation/notebooks/00_data_understanding_and_validation.ipynb)
-* [Notebook 01: Source-order split and logistic baseline](04_bank_marketing_history_segmentation/notebooks/01_chronological_split_and_logistic_baseline.ipynb)
-* [Notebook 02: History-model comparison and calibration](04_bank_marketing_history_segmentation/notebooks/02_history_model_diagnostics.ipynb)
-* [Notebook 03: Synthetic economics, eligibility and staffing](04_bank_marketing_history_segmentation/notebooks/03_synthetic_campaign_inputs.ipynb)
-* [Dataset source and validation manifest](04_bank_marketing_history_segmentation/reports/source_manifest.json)
-
-These are contact-history segments, not new versus existing bank customers. The project does not estimate the causal effect of making a call.
+- Pooled logistic with a prior-contact flag selected 188 historical subscribers across 679 development shortlist slots; boosting captured 173.
+- Under synthetic economics, mixed-integer optimization improved modeled net contribution by 6.2%-13.3% over value-greedy under tight/base limits, and tied under expanded limits.
+- The final synthetic pilot illustrates how to compare policies across all assigned episodes. Its interval includes no difference. The reserved final 20% is unscored in the canonical workflow.
 
 ## Skills Demonstrated
 
@@ -206,6 +185,7 @@ data-analytics-and-ml-portfolio/
 |   |-- data/
 |   |-- reports/
 |   |-- src/
+|   |-- requirements.txt
 |   `-- README.md
 |
 `-- README.md

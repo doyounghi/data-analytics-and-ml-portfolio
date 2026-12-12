@@ -9,6 +9,9 @@
 /reports/*.joblib
 /reports/*.png
 /reports/*.pdf
+/reports/04_bayesian_demo_manifest.json
+/reports/07_policy_manifest.json
+/reports/08_policy_manifest.json
 
 # Python and notebooks
 __pycache__/
